@@ -249,9 +249,7 @@ void MyCammerWidget::CFrameInfoListGet(CFrameInfo& frameInfo)
 //取流回调函数
 void MyCammerWidget::FrameInfoCallback(const CFrameInfo& frameInfo)
 {
-qDebug() << "FrameInfoCallback :";
     CFrameInfo mframeInfo = frameInfo;
-qDebug() << QThread::currentThreadId();
     //队列大小大于10则挤出开头项
     if (CFrameInfoList.size() > 10)
     {
@@ -283,7 +281,6 @@ void MyCammerWidget::DisplayThreadProc(Dahua::Infra::CThreadLite& lite)
         {
             //显示线程中发送显示信号，在主线程中显示图像
             emit signalShowImage(frameInfo.m_pImageBuf, frameInfo.m_nWidth, frameInfo.m_nHeight, frameInfo.m_ePixelType);
-
         }
         else
         {

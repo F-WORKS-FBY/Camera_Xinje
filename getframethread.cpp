@@ -13,7 +13,6 @@ void GetFrameThread::stop()
 {
     QMutexLocker locker(&m_Mutex);
     isStop = true;
-qDebug() << "isStop1 : " << isStop;
 }
 
 void GetFrameThread::doWork()
@@ -27,7 +26,6 @@ void GetFrameThread::doWork()
         QMutexLocker locker(&m_Mutex);
         if(isStop)
         {
-qDebug() << "isStop2 : " << isStop;
             return;
         }
 
@@ -44,7 +42,6 @@ qDebug() << "isStop2 : " << isStop;
         {
             continue;
         }
-qDebug() << "isSuccess : " << isSuccess;
         // check the frame is valid or not
         // 检查帧数据是否有效
         bool isValid = frame.valid();
@@ -60,9 +57,7 @@ qDebug() << "isSuccess : " << isSuccess;
             continue;
         }
 
-qDebug() << "sendFrame1 : ";
         emit sendFrame(frameInfo);
-qDebug() << "sendFrame2 : ";
     }
 }
 
