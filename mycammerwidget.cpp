@@ -4,7 +4,7 @@
 
 MyCammerWidget::MyCammerWidget(QWidget *parent)
     : QWidget(parent)
-    , currentAcquisitionType(Continuous)
+    , currentAcquisitionMode(Continuous)
     , ui(new Ui::MyCammerWidget)
     , m_thdDisplayThread(CThreadLite::ThreadProc(&MyCammerWidget::DisplayThreadProc, this), "Display")
     , currentFPS(DEFAULT_FPS)
@@ -49,7 +49,7 @@ void MyCammerWidget::stopGetFrameThread()
 {
 qDebug() << "111";
     //断开图片信息传递槽函数
-    disconnect(myThread, &GetFrameThread::sendFrame, this, &MyCammerWidget::FrameInfoCallback);
+    disconnect(myThread, &GetFrameThread::sendFrame, this, &MyCammerWidget::CFrameInfoCallback);
 qDebug() << "222";
     //停止捕获图像
     if(myThread)
@@ -72,7 +72,7 @@ void MyCammerWidget::SetCamera(const QString& strKey)
 }
 
 // 切换采集方式
-bool MyCammerWidget::CameraChangeAcquisition(EAcquisitionType AcquisitionType)
+bool MyCammerWidget::CameraChangeAcquisitionMode(EAcquisitionMode AcquisitionMode)
 {
     if (NULL == m_CameraPtr)
     {
@@ -80,7 +80,7 @@ bool MyCammerWidget::CameraChangeAcquisition(EAcquisitionType AcquisitionType)
         return false;
     }
 
-    if (SingleFrame == AcquisitionType)
+    if (SingleFrame == AcquisitionMode)
     {
         //设置采集模式
         CEnumNode nodeAcquisitionMode(m_CameraPtr, "AcquisitionMode");
@@ -94,9 +94,9 @@ bool MyCammerWidget::CameraChangeAcquisition(EAcquisitionType AcquisitionType)
             printf("set AcquisitionMode value = SingleFrame fail.\n");
             return false;
         }
-        currentAcquisitionType = SingleFrame;
+        currentAcquisitionMode = SingleFrame;
     }
-    else if (Continuous == AcquisitionType)
+    else if (Continuous == AcquisitionMode)
     {
         //设置采集模式
         CEnumNode nodeAcquisitionMode(m_CameraPtr, "AcquisitionMode");
@@ -110,7 +110,7 @@ bool MyCammerWidget::CameraChangeAcquisition(EAcquisitionType AcquisitionType)
             printf("set AcquisitionMode value = Continous fail.\n");
             return false;
         }
-        currentAcquisitionType = Continuous;
+        currentAcquisitionMode = Continuous;
     }
 
     return true;
@@ -195,7 +195,7 @@ bool MyCammerWidget::CameraStart()
     connect(thread1, SIGNAL(started()), myThread, SLOT(doWork()));
     connect(thread1, SIGNAL(finished()), myThread, SLOT(deleteLater()));
     //接收子线程发来的数据
-    connect(myThread, &GetFrameThread::sendFrame, this, &MyCammerWidget::FrameInfoCallback);
+    connect(myThread, &GetFrameThread::sendFrame, this, &MyCammerWidget::CFrameInfoCallback);
     //开启线程
     myThread->moveToThread(thread1);
     thread1->start();
@@ -246,8 +246,8 @@ void MyCammerWidget::CFrameInfoListGet(CFrameInfo& frameInfo)
     CFrameInfoList.pop_front();
 }
 
-//取流回调函数
-void MyCammerWidget::FrameInfoCallback(const CFrameInfo& frameInfo)
+//获取图片信息函数
+void MyCammerWidget::CFrameInfoCallback(const CFrameInfo& frameInfo)
 {
     CFrameInfo mframeInfo = frameInfo;
     //队列大小大于10则挤出开头项
@@ -333,7 +333,7 @@ void MyCammerWidget::FPSSet(int fps)
 bool MyCammerWidget::displayControl(CFrameInfo& frameInfo)
 {
     //若采集模式为单次采集则必定显示
-    if(SingleFrame == currentAcquisitionType)
+    if(SingleFrame == currentAcquisitionMode)
     {
         if (CFrameInfoList.size() == 0)
         {
@@ -345,7 +345,7 @@ bool MyCammerWidget::displayControl(CFrameInfo& frameInfo)
             return true;
         }
     }
-    else if(Continuous == currentAcquisitionType)
+    else if(Continuous == currentAcquisitionMode)
     {
         //若缓冲列表数小于5则不显示
         if (CFrameInfoList.size() < 5)

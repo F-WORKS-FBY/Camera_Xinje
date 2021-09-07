@@ -35,7 +35,7 @@ private:
     void initUi();
     void findSystemObj();
     void widgetControl(ESystemStatusType SystemStatusType);
-    void comboBoxEAcquisitionTypeSet(int nIndex);
+    void comboBoxEAcquisitionModeSet(int nIndex);
 
 private slots:
     void on_comboBoxCameraKey_currentIndexChanged(int nIndex);

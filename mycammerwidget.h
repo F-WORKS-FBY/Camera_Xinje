@@ -30,16 +30,16 @@ public:
     ~MyCammerWidget();
 
     /* 枚举采集方式 */
-    enum EAcquisitionType
+    enum EAcquisitionMode
     {
         Continuous = 0,	    // 连续采集
         SingleFrame = 1,	// 单图像采集
-    }currentAcquisitionType;
+    }currentAcquisitionMode;
 
     //设置当前相机
     void SetCamera(const QString& strKey);
     //切换采集方式
-    bool CameraChangeAcquisition(EAcquisitionType AcquisitionType);
+    bool CameraChangeAcquisitionMode(EAcquisitionMode AcquisitionMode);
     //打开相机
     bool CameraOpen();
     //关闭相机
@@ -49,8 +49,8 @@ public:
     //停止采集
     bool CameraStop();
 
-    //获取帧信息函数
-    void FrameInfoCallback(const CFrameInfo& frameInfo);
+    //获取图片信息函数
+    void CFrameInfoCallback(const CFrameInfo& frameInfo);
     //显示线程
     void DisplayThreadProc(Dahua::Infra::CThreadLite& lite);
     //帧率设置函数
@@ -80,7 +80,6 @@ private:
 
     list<CFrameInfo> CFrameInfoList;           //图片信息缓冲列表
 
-    volatile bool stopped;                     //抓图线程停止标志
     /* 控制显示帧率 */
     int currentFPS;                             //当前帧率
     uint64_t current_Time;                      //当前时间

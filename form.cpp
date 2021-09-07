@@ -89,17 +89,17 @@ void Form::on_comboBoxFPS_currentIndexChanged()
 }
 
 //设置选择的采集方式
-void Form::comboBoxEAcquisitionTypeSet(int nIndex)
+void Form::comboBoxEAcquisitionModeSet(int nIndex)
 {
     if(0 == nIndex)
     {
         ui->comboBoxFPS->setEnabled(true);
-        ui->ShowWidget->CameraChangeAcquisition(ui->ShowWidget->Continuous);
+        ui->ShowWidget->CameraChangeAcquisitionMode(ui->ShowWidget->Continuous);
     }
     else if(1 == nIndex)
     {
         ui->comboBoxFPS->setEnabled(false);
-        ui->ShowWidget->CameraChangeAcquisition(ui->ShowWidget->SingleFrame);
+        ui->ShowWidget->CameraChangeAcquisitionMode(ui->ShowWidget->SingleFrame);
     }
 }
 
@@ -134,7 +134,6 @@ void Form::on_pushButtonConnectDisconnect_clicked()
 qDebug() << "Disconnect*****************";
         //停止相机
         ui->ShowWidget->CameraStop();
-QThread::msleep(1000);
 qDebug() << "bbb";
         //关闭相机
         bool bet = ui->ShowWidget->CameraClose();
@@ -156,7 +155,7 @@ void Form::on_pushButtonStartStop_clicked()
     {
         //设置采集模式
         int nIndex = ui->comboBoxEAcquisitionType->currentIndex();
-        comboBoxEAcquisitionTypeSet(nIndex);
+        comboBoxEAcquisitionModeSet(nIndex);
         //启动相机
         bool bet = ui->ShowWidget->CameraStart();
         if(bet)

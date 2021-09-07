@@ -59,6 +59,7 @@ void GetFrameThread::doWork()
 
         emit sendFrame(frameInfo);
     }
+
 }
 
 //获取帧信息函数
