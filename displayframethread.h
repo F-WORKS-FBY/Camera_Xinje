@@ -1,8 +1,9 @@
 #ifndef DISPLAYFRAMETHREAD_H
 #define DISPLAYFRAMETHREAD_H
 
-#define DEFAULT_FPS 80
+#define DEFAULT_FPS 100
 
+#include <QApplication>
 #include <QObject>
 #include <QThread>
 #include <QMutex>

@@ -29,7 +29,7 @@ MyCammerWidget::~MyCammerWidget()
 void MyCammerWidget::stopMyThread()
 {
     //断开槽函数
-    disconnect(this, SIGNAL(signalDisplayFPSSet(int FPS)), displayThread, SLOT(DisplayFPSSet(int fps)));
+    disconnect(this, SIGNAL(signalDisplayFPSSet(int)), displayThread, SLOT(DisplayFPSSet(int)));
     disconnect(displayThread, SIGNAL(signalShowImage(uint8_t*, int, int, uint64_t)), this, SLOT(ShowImage(uint8_t*, int, int, uint64_t)));
 
     //停止捕获图像
@@ -183,7 +183,7 @@ bool MyCammerWidget::CameraStart()
     connect(thread1, SIGNAL(started()), getThread, SLOT(doWork()));
     connect(thread1, SIGNAL(finished()), getThread, SLOT(deleteLater()));
 
-    connect(this, SIGNAL(signalDisplayFPSSet(int FPS)), displayThread, SLOT(DisplayFPSSet(int fps)), Qt::DirectConnection);
+    connect(this, SIGNAL(signalDisplayFPSSet(int)), displayThread, SLOT(DisplayFPSSet(int)), Qt::QueuedConnection);
     connect(displayThread, SIGNAL(signalShowImage(uint8_t*, int, int, uint64_t)), this, SLOT(ShowImage(uint8_t*, int, int, uint64_t)));
     connect(thread2, SIGNAL(started()), displayThread, SLOT(doWork()));
     connect(thread2, SIGNAL(finished()), displayThread, SLOT(deleteLater()));
@@ -223,12 +223,7 @@ bool MyCammerWidget::CameraStop()
 //帧率设置函数
 void MyCammerWidget::FPSSet(int fps)
 {
-//    emit signalDisplayFPSSet(fps);
-
-    if(displayThread)
-    {
-        displayThread->DisplayFPSSet(fps);
-    }
+    emit signalDisplayFPSSet(fps);
 }
 
 //显示图片

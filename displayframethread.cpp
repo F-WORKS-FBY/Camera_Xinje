@@ -23,11 +23,13 @@ void DisplayFrameThread::stop()
 void DisplayFrameThread::doWork()
 {
     isStop = false;
-    int DisplayFrameThread = 0;
 
     while(1)
     {
-        Sleep(10);
+        Sleep(0);
+
+        //先处理接受到的信号
+        QApplication::processEvents();
 
         if(isStop)
         {
@@ -92,9 +94,6 @@ void DisplayFrameThread::doWork()
         {
             isStop = true;
         }
-
-
-qDebug() << "DisplayFrameThread : " << QString::number(++DisplayFrameThread);
     }
 }
 
@@ -114,10 +113,9 @@ bool DisplayFrameThread::displayControl(CFrameInfo& frameInfo)
         //若缓冲列表数小于5则不显示
         if (d_cFrameInfolist->getCFrameInfoListSize() < 5)
         {
-//qDebug() << "d_cFrameInfolist->getCFrameInfoListSize() < 5: " << QString::number(d_cFrameInfolist->getCFrameInfoListSize());
             return false;
         }
-//qDebug() << "d_cFrameInfolist->getCFrameInfoListSize() > 5: " << QString::number(d_cFrameInfolist->getCFrameInfoListSize());
+
         d_cFrameInfolist->getFromCFrameInfoList(frameInfo);
 
         //计算最大时间差
@@ -141,7 +139,6 @@ bool DisplayFrameThread::displayControl(CFrameInfo& frameInfo)
 //帧率设置函数
 void DisplayFrameThread::DisplayFPSSet(int fps)
 {
-qDebug() << "-------------------------------------------DisplayFrameThread::DisplayFPSSet";
     currentFPS = fps;
 }
 
