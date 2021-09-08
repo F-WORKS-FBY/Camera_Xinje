@@ -1,12 +1,17 @@
 #include "getframethread.h"
 
 
-GetFrameThread::GetFrameThread(IStreamSourcePtr & streamSptr, QObject *parent)
+GetFrameThread::GetFrameThread(AcquisitionMode acquisitionMode
+                               , IStreamSourcePtr & streamSptr
+                               , CFrameInfolist * cFrameInfolist
+                               , QObject *parent)
     : QObject(parent)
     , isStop(true)
-    , m_streamSptr(streamSptr)
+    , g_AcquisitionMode(acquisitionMode)
+    , g_streamSptr(streamSptr)
+    , g_cFrameInfolist(cFrameInfolist)
 {
-    qRegisterMetaType<CFrameInfo>("CFrameInfo");
+
 }
 
 void GetFrameThread::stop()
@@ -19,29 +24,29 @@ void GetFrameThread::doWork()
 {
     isStop = false;
 
-    CFrame frame;
-    CFrameInfo frameInfo;
     while(1)
     {
-        QMutexLocker locker(&m_Mutex);
         if(isStop)
         {
             return;
         }
 
+        CFrame frame;
+        CFrameInfo frameInfo;
         //get one frame
         //获取一帧图像
-        if (!m_streamSptr)
+        if (!g_streamSptr)
         {
             isStop = true;
             return;
         }
 
-        bool isSuccess = m_streamSptr->getFrame(frame, 100);
+        bool isSuccess = g_streamSptr->getFrame(frame, 100);
         if (!isSuccess)
         {
             continue;
         }
+
         // check the frame is valid or not
         // 检查帧数据是否有效
         bool isValid = frame.valid();
@@ -57,9 +62,14 @@ void GetFrameThread::doWork()
             continue;
         }
 
-        emit sendFrame(frameInfo);
-    }
+        //将图片信息存入图片信息缓存区
+        bool result = storageCFrameInfo(frameInfo);
 
+        if((AcquisitionMode::SingleFrame == g_AcquisitionMode) && result)
+        {
+            isStop = true;
+        }
+    }
 }
 
 //获取帧信息函数
@@ -83,4 +93,12 @@ bool GetFrameThread::getCFrameInfo(const CFrame& frame, CFrameInfo& frameInfo)
         return true;
     }
     return false;
+}
+
+//将图片信息存入图片信息缓存区函数
+bool GetFrameThread::storageCFrameInfo(const CFrameInfo& frameInfo)
+{
+    QMutexLocker locker(&m_Mutex);
+    bool result = g_cFrameInfolist->pushBackToCFrameInfoList(frameInfo);
+    return result;
 }

@@ -1,5 +1,6 @@
 #ifndef CFRAMEINFO_H
 #define CFRAMEINFO_H
+
 #include "GenICam/System.h"
 
 /* ÷°–≈œ¢¿‡ */

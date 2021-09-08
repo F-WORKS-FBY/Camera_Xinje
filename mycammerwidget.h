@@ -1,16 +1,21 @@
 ﻿#ifndef MYCAMMERWIDGET_H
 #define MYCAMMERWIDGET_H
 
-#define DEFAULT_FPS 50
+#define DEFAULT_FPS 80
+
+#include <QApplication>
 #include <QWidget>
 #include <QThread>
 #include "GenICam/System.h"
 #include "GenICam/StreamSource.h"
 #include "GenICam/Frame.h"
 #include "Media/ImageConvert.h"
-#include "Infra/Thread.h"
+
+#include "AcquisitionMode.h"
 #include "cFrameInfo.h"
+#include "cframeinfolist.h"
 #include "getframethread.h"
+#include "displayframethread.h"
 #include <list>
 
 QT_BEGIN_NAMESPACE
@@ -29,17 +34,10 @@ public:
     MyCammerWidget(QWidget *parent = nullptr);
     ~MyCammerWidget();
 
-    /* 枚举采集方式 */
-    enum EAcquisitionMode
-    {
-        Continuous = 0,	    // 连续采集
-        SingleFrame = 1,	// 单图像采集
-    }currentAcquisitionMode;
-
     //设置当前相机
     void SetCamera(const QString& strKey);
     //切换采集方式
-    bool CameraChangeAcquisitionMode(EAcquisitionMode AcquisitionMode);
+    bool CameraChangeAcquisitionMode(AcquisitionMode acquisitionMode);
     //打开相机
     bool CameraOpen();
     //关闭相机
@@ -48,19 +46,8 @@ public:
     bool CameraStart();
     //停止采集
     bool CameraStop();
-
-    //获取图片信息函数
-    void CFrameInfoCallback(const CFrameInfo& frameInfo);
-    //显示线程
-    void DisplayThreadProc(Dahua::Infra::CThreadLite& lite);
     //帧率设置函数
     void FPSSet(int fps);
-    //显示控制函数
-    bool displayControl(CFrameInfo& frameInfo);
-    //相机信息列表存入函数
-    void CFrameInfoListPushBack(const CFrameInfo& frameInfo);
-    //取出图片信息函数
-    void CFrameInfoListGet(CFrameInfo& frameInfo);
 
     // 窗口关闭响应函数
     void closeEvent(QCloseEvent * event);
@@ -68,29 +55,32 @@ public:
 private:
     Ui::MyCammerWidget *ui;
 
+    //当前采集方式
+    AcquisitionMode currentAcquisitionMode;
+
+    //相机和流
     ICameraPtr m_CameraPtr;							//当前相机指针
     IStreamSourcePtr m_StreamSPtr;				    //流对象指针
     TVector<ICameraPtr> vCameraPtrList;             //相机列表
 
-    GetFrameThread *myThread;       //抓图线程
-    QThread *thread1 ;
-    void stopGetFrameThread();      //退出抓图线程函数
+    //图像获取和显示线程
+    GetFrameThread *getThread; //抓图线程
+    QThread *thread1;
 
-    CThreadLite m_thdDisplayThread;	//显示线程
+    DisplayFrameThread *displayThread; //显示线程
+    QThread *thread2;
 
-    list<CFrameInfo> CFrameInfoList;           //图片信息缓冲列表
+    void stopMyThread(); //退出线程函数
 
-    /* 控制显示帧率 */
-    int currentFPS;                             //当前帧率
-    uint64_t current_Time;                      //当前时间
-    uint64_t last_Time;                         //上一次时间
-    uint64_t diff_Time;                         //差值
+    //图片信息缓冲列表对象
+    CFrameInfolist m_cFrameInfolist;
 
 private slots:
     // 显示一帧图像
     bool ShowImage(uint8_t* pRgbFrameBuf, int nWidth, int nHeight, uint64_t nPixelFormat);
+
 signals:
-    // 显示图像的信号，在displayThread中发送该信号，在主线程中显示
-    bool signalShowImage(uint8_t* pRgbFrameBuf, int nWidth, int nHeight, uint64_t nPixelFormat);
+    //显示帧率设置信号
+    void signalDisplayFPSSet(int FPS);
 };
 #endif // MYCAMMERWIDGET_H

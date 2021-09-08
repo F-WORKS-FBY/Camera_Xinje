@@ -45,6 +45,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    cframeinfolist.cpp \
     displayframethread.cpp \
     form.cpp \
     getframethread.cpp \
@@ -52,7 +53,9 @@ SOURCES += \
     mycammerwidget.cpp
 
 HEADERS += \
+    AcquisitionMode.h \
     cFrameInfo.h \
+    cframeinfolist.h \
     displayframethread.h \
     form.h \
     getframethread.h \

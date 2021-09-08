@@ -94,12 +94,12 @@ void Form::comboBoxEAcquisitionModeSet(int nIndex)
     if(0 == nIndex)
     {
         ui->comboBoxFPS->setEnabled(true);
-        ui->ShowWidget->CameraChangeAcquisitionMode(ui->ShowWidget->Continuous);
+        ui->ShowWidget->CameraChangeAcquisitionMode(AcquisitionMode::Continuous);
     }
     else if(1 == nIndex)
     {
         ui->comboBoxFPS->setEnabled(false);
-        ui->ShowWidget->CameraChangeAcquisitionMode(ui->ShowWidget->SingleFrame);
+        ui->ShowWidget->CameraChangeAcquisitionMode(AcquisitionMode::SingleFrame);
     }
 }
 
