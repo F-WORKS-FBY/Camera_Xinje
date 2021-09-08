@@ -36,6 +36,8 @@ void Form::initUi()
             << "200FPS" << "250FPS" << "300FPS" << "400FPS";
     ui->comboBoxFPS->addItems(FPSList);
     ui->comboBoxFPS->setCurrentIndex(5);
+
+    //4. 设置保存图片张数选项
 }
 
 //发现设备

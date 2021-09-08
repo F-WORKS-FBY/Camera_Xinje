@@ -243,7 +243,7 @@ bool MyCammerWidget::ShowImage(uint8_t* pRgbFrameBuf, int nWidth, int nHeight, u
     }
     else
     {
-        image = QImage(pRgbFrameBuf,nWidth, nHeight, QImage::Format_RGB888);
+        image = QImage(pRgbFrameBuf, nWidth, nHeight, QImage::Format_RGB888);
     }
 
     //将QImage的大小收缩或拉伸，与label的大小保持一致。这样label中能显示完整的图片
